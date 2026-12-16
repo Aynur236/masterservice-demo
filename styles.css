@@ -306,7 +306,7 @@ legend{font:600 15px var(--f-head);margin-bottom:14px}
   .quiz-head h2{font-size:24px}
   .demo-bar{font-size:12px}
   .hero{min-height:560px}
-  .hero-video{object-position:47% 50%}
+  .hero-video{object-position:50% 50%}
   .hero-title{top:25%;left:20px;right:20px;width:auto}
   .hero-bottom{left:16px;right:16px;width:auto}
   .hero h1{font-size:clamp(30px,9.4vw,44px);line-height:1.08;white-space:normal}
