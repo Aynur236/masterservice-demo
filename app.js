@@ -39,6 +39,42 @@
     hero.classList.remove("lit"); replay.hidden = true; video.currentTime = 0; video.play().catch(light);
   });
 
+  /* ---------- волна при нажатии на кнопки ---------- */
+  const RIPPLE = ".btn, .chip, .opt, .quiz-back";
+  const MIN_VISIBLE = 220, FADE = 320, MAX = 4;
+  const spawn = (el, cx, cy) => {
+    const r = el.getBoundingClientRect();
+    const x = cx === undefined ? r.width / 2 : cx - r.left, y = cy === undefined ? r.height / 2 : cy - r.top;
+    const reach = Math.max(Math.hypot(x, y), Math.hypot(r.width - x, y), Math.hypot(x, r.height - y), Math.hypot(r.width - x, r.height - y));
+    const old = el.querySelectorAll(".rp"); if (old.length >= MAX) old[0].remove();
+    const s = document.createElement("span");
+    s.className = "rp"; s.setAttribute("aria-hidden", "true");
+    s.style.left = x + "px"; s.style.top = y + "px"; s.style.setProperty("--s", (reach * 2) / 40);
+    s._born = performance.now();
+    el.appendChild(s);
+    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add("on")));
+    return s;
+  };
+  const release = (s) => {
+    if (!s || s._gone) return; s._gone = true;
+    const wait = Math.max(0, MIN_VISIBLE - (performance.now() - s._born));
+    setTimeout(() => { s.classList.add("out"); setTimeout(() => s.remove(), FADE); }, wait);
+  };
+  const live = new Map();
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const el = e.target.closest(RIPPLE); if (!el || el.disabled) return;
+    live.set(e.pointerId, spawn(el, e.clientX, e.clientY));
+  });
+  const end = (e) => { release(live.get(e.pointerId)); live.delete(e.pointerId); };
+  ["pointerup", "pointercancel"].forEach((t) => document.addEventListener(t, end));
+  addEventListener("blur", () => { live.forEach(release); live.clear(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.repeat || (e.key !== " " && e.key !== "Enter")) return;
+    const el = e.target.closest && e.target.closest(RIPPLE); if (!el || el.disabled) return;
+    release(spawn(el));
+  });
+
   /* ---------- шапка и нижняя панель ---------- */
   const top = $(".top"), mbar = $(".mbar"), bar = $(".demo-bar");
   const setBar = () => document.documentElement.style.setProperty("--bar", bar.offsetHeight + "px");
@@ -174,7 +210,9 @@
     const q = steps[qs.step], arr = qs.ans[qs.step - 1], v = b.textContent;
     if (q.multi) { const k = arr.indexOf(v); if (k < 0) arr.push(v); else arr.splice(k, 1); }
     else arr.splice(0, arr.length, v);
-    renderQuiz();
+    // без перерисовки, чтобы волна на кнопке успела доиграть
+    $$(".opt", $("#quizOpts")).forEach((o) => o.setAttribute("aria-pressed", arr.includes(o.textContent)));
+    $("#quizNext").disabled = !arr.length;
   });
   $("#quizNext").addEventListener("click", () => {
     if (qs.step === 0) { // кузов → тот же класс в калькуляторе
