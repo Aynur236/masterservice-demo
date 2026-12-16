@@ -22,16 +22,18 @@
 
   /* ---------- главный экран: фары → надпись ---------- */
   const hero = $("#hero"), video = $(".hero-video"), replay = $(".hero-replay");
-  const LIGHTS_ON = 2.0; // секунда, когда загораются фары
+  const LIGHTS_ON = 5.9; // секунда, когда загорается фара
+  const POSTER = "media/hero-poster.jpg"; // кадр с горящей фарой — если видео не играет
   const light = () => hero.classList.add("lit");
+  const still = () => { video.poster = POSTER; light(); };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) { video.removeAttribute("autoplay"); light(); }
+  if (reduce) { video.removeAttribute("autoplay"); still(); }
   else {
     video.addEventListener("timeupdate", () => { if (video.currentTime >= LIGHTS_ON) light(); });
     video.addEventListener("ended", () => { light(); replay.hidden = false; });
     const p = video.play();
-    if (p && p.catch) p.catch(light); // автозапуск запрещён — сразу показываем надпись на финальном кадре
-    setTimeout(light, 6000); // страховка, если видео не загрузилось
+    if (p && p.catch) p.catch(still); // автозапуск запрещён — сразу показываем надпись на финальном кадре
+    setTimeout(() => { if (video.paused || video.readyState < 2) still(); }, 9000); // страховка, если видео не загрузилось
   }
   replay.addEventListener("click", () => {
     hero.classList.remove("lit"); replay.hidden = true; video.currentTime = 0; video.play().catch(light);
