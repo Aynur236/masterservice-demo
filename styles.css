@@ -348,3 +348,9 @@ legend{font:600 15px var(--f-head);margin-bottom:14px}
 .rp.on{transform:scale(var(--s));opacity:1}
 .rp.out{opacity:0;transition:transform .5s linear,opacity .32s cubic-bezier(.23,1,.32,1)}
 @media (prefers-reduced-motion:reduce){.rp{transition:opacity .2s!important}.rp.on{transform:scale(var(--s))}}
+
+/* заставка: пока машина заезжает — только видео, остальное проявляется вместе с надписью */
+.demo-bar{transition:opacity .9s .4s var(--ease),visibility 0s .4s}
+.top{transition:opacity .9s .4s var(--ease),visibility 0s .4s,background .3s,top .3s}
+html.intro .demo-bar,html.intro .top{opacity:0;visibility:hidden;transition:none}
+html.intro body{background:#000}

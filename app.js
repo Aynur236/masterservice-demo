@@ -24,7 +24,9 @@
   const hero = $("#hero"), video = $(".hero-video"), replay = $(".hero-replay");
   const LIGHTS_ON = 3.25; // секунда, когда загорается фара
   const POSTER = matchMedia("(max-width: 760px)").matches ? "media/hero-poster-m.jpg" : "media/hero-poster.jpg"; // кадр с горящей фарой — если видео не играет
-  const light = () => hero.classList.add("lit");
+  const showUi = () => document.documentElement.classList.remove("intro");
+  const light = () => { hero.classList.add("lit"); showUi(); };
+  addEventListener("scroll", showUi, { once: true, passive: true }); // начал листать — интерфейс сразу
   const still = () => { video.poster = POSTER; light(); };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) { video.removeAttribute("autoplay"); still(); }
